@@ -28,21 +28,6 @@ const port = config.app.port;
 
 const logger = log.createLogger("share-the-load-server");
 
-function loggingMiddleware(req, res, next) {
-  var logentry = "IP: " + req.ip;
-
-  if (req.body && Object.keys(req.body).length > 0) {
-    logentry += " Body: (" + JSON.stringify(req.body) + ")";
-  }
-
-  if (req.params && Object.keys(req.params).length > 0) {
-    logentry += " Params: (" + JSON.stringify(req.params) + ")";
-  }
-
-  logger.info(logentry);
-  next();
-}
-
 // ----------------------------------------------------
 // Connect to the database
 
@@ -74,8 +59,12 @@ DbConn.authenticate()
     app.ctx.loadService = new LoadService(DbConn);
 
     app.use(cors());
+    // Keep account and scheduling responses out of shared caches.
+    app.use((req, res, next) => {
+      res.set("Cache-Control", "private, no-store");
+      next();
+    });
     app.use(bodyParser.json());
-    app.use(loggingMiddleware);
 
     // Static files for OG image etc.
     app.use('/invite', express.static('public/invite'));
@@ -96,7 +85,7 @@ DbConn.authenticate()
             next();
           })
           .catch(function (err) {
-            logger.error("Failed to decode auth token: " + err.message);
+            logger.error("Failed to decode auth token");
             return res.status(403).send("Unauthorized");
           });
       } else {
@@ -112,14 +101,20 @@ DbConn.authenticate()
     LoadRoutes(app, DbConn);
     InsightsRoutes(app, DbConn);
 
+    // JSON parser errors can include the entire body. Avoid Express's default error logger.
+    app.use((err, req, res, next) => {
+      logger.error("Request failed");
+      if (res.headersSent) return res.destroy();
+      const status = Number.isInteger(err.status) && err.status >= 400 && err.status <= 599
+        ? err.status : 500;
+      res.sendStatus(status);
+    });
+
     app.listen(port, () => {
-      console.log(`Server running on port ${port}`);
+      logger.info("Server listening");
     });
   })
-  .catch(function (err) {
-    logger.error("Unable to initialize application: ", err);
-    if (err.stack) {
-      logger.error(err.stack);
-    }
+  .catch(() => {
+    logger.error("Unable to initialize application");
     process.exit(1);
   });

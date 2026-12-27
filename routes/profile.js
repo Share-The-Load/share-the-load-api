@@ -54,7 +54,7 @@ export default function (app, dbConn) {
           loads: totalLoads
         });
     } catch (error) {
-      logger.error(error);
+      logger.error("Failed to handle /profile");
       res.status(400).json({ status: "error" });
     }
   });
@@ -74,7 +74,7 @@ export default function (app, dbConn) {
 
       res.status(200).json({ status: "success" });
     } catch (error) {
-      logger.error(error);
+      logger.error("Failed to handle /update-load-time");
       res.status(400).json({ status: "error" });
     }
   })
@@ -103,7 +103,7 @@ export default function (app, dbConn) {
 
       res.status(200).json({ status: "success" });
     } catch (error) {
-      logger.error(error);
+      logger.error("Failed to handle /update-preference");
       res.status(400).json({ status: "error" });
     }
   })
@@ -119,7 +119,7 @@ export default function (app, dbConn) {
       await user.save();
       res.status(200).json({ status: "success" });
     } catch (error) {
-      logger.error(error);
+      logger.error("Failed to handle /complete-onboarding");
       res.status(400).json({ status: "error" });
     }
   });
@@ -144,11 +144,9 @@ export default function (app, dbConn) {
 
       await user.save();
 
-      logger.info(`Updated profile for user ${userId}`);
-
       res.status(200).json({ status: "success" });
     } catch (error) {
-      logger.error(error);
+      logger.error("Failed to handle /edit-profile");
       res.status(400).json({ status: "error" });
     }
   })

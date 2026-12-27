@@ -17,7 +17,6 @@ class EmailService {
         });
     }
 
-
     send(to, subject, text, html) {
         return new Promise((resolve, reject) => {
             var params = {
@@ -31,11 +30,9 @@ class EmailService {
                 params.html = html;
             }
 
-            logger.debug("Sending email (" + to + ") subject (" + subject + ")");
-
             this._transport.sendMail(params, function (err, res) {
                 if (err) {
-                    logger.error("Error sending email: " + err);
+                    logger.error("Email delivery failed");
                     reject(err);
                 } else {
                     logger.debug("Email sent successfully!");
@@ -46,7 +43,6 @@ class EmailService {
     }
 
     sendMail(to, subject, tplName, locals) {
-        logger.debug("Sending mail to (" + to + ") subject (" + subject + ") template (" + tplName + ")");
         return Promise.all([
             this._template.render(tplName + "/html", locals),
             this._template.render(tplName + "/text", locals)

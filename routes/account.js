@@ -11,22 +11,15 @@ export default function (app) {
         res.status(200).json({ isAvailable });
     })
 
-
     app.post('/account/login', async (req, res) => {
         const { username, password } = req.body;
-
-        logger.debug("Attempting login for username " + username);
-
 
         userService.login(username, password)
             .then(authResult => {
                 sendAuthData(res, authResult);
             })
             .catch(err => {
-                logger.error("Error authenticating user (" + username + "): " + err);
-                if (err.stack) {
-                    logger.error(err.stack);
-                }
+                logger.error("Failed to handle /account/login");
                 res.status(403).send("Wrong username or password");
             });
     });
@@ -34,17 +27,12 @@ export default function (app) {
     app.post('/account/register', async (req, res) => {
         const { username, password, email } = req.body;
 
-        logger.debug("Attempting register for username " + username);
-
         userService.register(username, email, password)
             .then(authResult => {
                 sendAuthData(res, authResult);
             })
             .catch(err => {
-                logger.error("Error registering user (" + username + "): " + err);
-                if (err.stack) {
-                    logger.error(err.stack);
-                }
+                logger.error("Failed to handle /account/register");
                 res.status(403).send("Error registering user");
             });
     });
@@ -56,10 +44,7 @@ export default function (app) {
                 res.status(200).send("Email sent");
             })
             .catch(err => {
-                logger.error("Error sending password reset email to " + emailUsername + ": " + err);
-                if (err.stack) {
-                    logger.error(err.stack);
-                }
+                logger.error("Failed to handle /account/forgot-password");
                 res.status(400).send("Error sending email");
             });
     })
@@ -77,10 +62,7 @@ export default function (app) {
                 res.status(200).send("Account deleted");
             })
             .catch(err => {
-                logger.error("Error deleting account for user " + userId + ": " + err);
-                if (err.stack) {
-                    logger.error(err.stack);
-                }
+                logger.error("Failed to handle /account/delete-account");
                 res.status(400).send("Error deleting account");
             });
     })
@@ -91,7 +73,7 @@ export default function (app) {
             .then(decodedToken => {
                 res.status(200).json(decodedToken);
             }).catch(err => {
-                logger.error("Error validating token: " + err);
+                logger.error("Failed to handle /account/validate-token");
                 res.status(400).send("Error");
             });
     });
@@ -101,14 +83,12 @@ export default function (app) {
         userService.validateAndGenerateRefreshedTokens(refreshToken)
             .then(authResult => {
                 sendAuthData(res, authResult);
-                logger.debug(`Refreshed token for user ${authResult.user.username} (${authResult.user.user_id})`)
             })
             .catch(err => {
-                logger.error("Error refreshing token: " + err);
+                logger.error("Failed to handle /account/refresh-token");
                 res.status(403).send("Unauthorized");
             });
     });
-
 
     async function sendAuthData(res, authResult) {
         res.status(200)
@@ -122,6 +102,5 @@ export default function (app) {
                 },
             });
     }
-
 
 }

@@ -48,19 +48,8 @@ if (!db_host || !db_user || !db_password || !db_database) {
   process.exit(1);
 }
 
-logger.debug(
-  "Creating database connection to (" +
-  db_database +
-  ") at (" +
-  db_host +
-  ") as (" +
-  db_user +
-  ")" +
-  " on port (" +
-  db_port +
-  ")"
-);
 const Conn = new Sequelize(db_database, db_user, db_password, {
+  logging: false, // SQL statements may contain account data.
   host: db_host,
   dialect: "mysql",
   port: db_port,

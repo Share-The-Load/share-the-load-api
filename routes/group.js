@@ -44,7 +44,7 @@ export default function (app, dbConn) {
             }
             res.status(200).json({ groups });
         } catch (error) {
-            logger.error(error);
+            logger.error("Failed to handle /groups/:name");
             res.status(400).json({ status: "error" });
         }
     });
@@ -90,7 +90,7 @@ export default function (app, dbConn) {
 
             res.status(200).json({ group: newGroup });
         } catch (error) {
-            logger.error(error);
+            logger.error("Failed to handle /create-group");
             res.status(400).json({ status: "error" });
         }
     });
@@ -115,7 +115,7 @@ export default function (app, dbConn) {
             if (group.passcode) {
                 const passcodeMatch = await checkPassword(group.passcode, passcode);
                 if (!passcodeMatch) {
-                    logger.error("Invalid passcode for group " + groupId);
+                    logger.error("Failed to handle /join-group");
                     return res.status(403).send("Invalid passcode");
                 }
             }
@@ -128,7 +128,7 @@ export default function (app, dbConn) {
             delete group.passcode;
             res.status(200).json({ group });
         } catch (error) {
-            logger.error(error);
+            logger.error("Failed to handle /join-group");
             res.status(400).json({ status: "error" });
         }
     });
@@ -206,7 +206,7 @@ export default function (app, dbConn) {
 
         res.status(200).json({ group });
         } catch (error) {
-            logger.error(error);
+            logger.error("Failed to handle /group-details/:id");
             res.status(400).json({ status: "error" });
         }
     });
@@ -237,19 +237,16 @@ export default function (app, dbConn) {
 
         if (groupMembers.length === 1) {
             // Last member leaving — delete the group
-            logger.info("Group " + group.group_id + " deleted");
             await group.destroy();
         } else if (group.owner_id === userId) {
             // Owner leaving — transfer ownership to another member
             const newOwner = groupMembers.find(member => member.user_id !== userId);
-            logger.info("User " + userId + " left group. Transferring ownership to " + newOwner.user_id);
             group.owner_id = newOwner.user_id;
             await group.save();
         }
-        logger.info("User " + userId + " left group");
         res.status(200).json({ status: "success" });
         } catch (error) {
-            logger.error(error);
+            logger.error("Failed to handle /leave-group");
             res.status(400).json({ status: "error" });
         }
     });
@@ -277,17 +274,15 @@ export default function (app, dbConn) {
 
             member.group_id = null;
             await member.save();
-            logger.info("User " + memberId + " removed from group " + group.group_id);
             res.status(200).json({ status: "success" });
         } catch (error) {
-            logger.error(error);
+            logger.error("Failed to handle /remove-member");
             res.status(400).json({ status: "error" });
         }
     })
 
     app.get("/get-slogan", async (req, res) => {
         const randomSlogan = slogans[Math.floor(Math.random() * slogans.length)];
-        logger.info("Grabbed new Slogan: " + randomSlogan);
         res.status(200).json({ slogan: randomSlogan });
     })
 
@@ -344,7 +339,7 @@ export default function (app, dbConn) {
             });
             res.send({ days: loadDays });
         } catch (error) {
-            logger.error(error);
+            logger.error("Failed to handle /group-loads");
             res.status(400).json({ status: "error" });
         }
     });
@@ -381,7 +376,7 @@ export default function (app, dbConn) {
 
             res.status(200).json({ status: "success" });
         } catch (error) {
-            logger.error(error);
+            logger.error("Failed to handle /edit-group");
             res.status(400).json({ status: "error" });
         }
     });
@@ -414,7 +409,7 @@ export default function (app, dbConn) {
 
             res.status(200).json({ inviteCode: group.invite_code });
         } catch (error) {
-            logger.error(error);
+            logger.error("Failed to handle /group-invite-code/:groupId");
             res.status(400).json({ status: "error" });
         }
     });
@@ -472,7 +467,7 @@ export default function (app, dbConn) {
             delete group.passcode;
             res.status(200).json({ group });
         } catch (error) {
-            logger.error(error);
+            logger.error("Failed to handle /join-group-by-invite");
             res.status(400).json({ status: "error" });
         }
     });
@@ -498,10 +493,9 @@ export default function (app, dbConn) {
             group.passcode = null;
             await group.save();
 
-            logger.info("Passcode removed from group " + group.group_id);
             res.status(200).json({ status: "success" });
         } catch (error) {
-            logger.error(error);
+            logger.error("Failed to handle /remove-passcode");
             res.status(400).json({ status: "error" });
         }
     });

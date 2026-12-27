@@ -54,10 +54,7 @@ class UserService {
         return authData;
     }
 
-
-
     async isUsernameAvailable(username) {
-        logger.debug("Validating username (" + username + ")");
         if (username) {
             if (/^[A-Za-z0-9]{5,25}$/.test(username)) {
                 const matching_user = await this.dbConn.models.user.findOne({
@@ -66,7 +63,6 @@ class UserService {
                     }
                 });
 
-                logger.debug("Matching user is: " + matching_user);
                 if (!matching_user) {
                     return true;
                 }
@@ -94,8 +90,6 @@ class UserService {
 
         user.password = hashedPassword;
         await user.save();
-
-        logger.debug("Sending password reset email to " + user.email);
 
         return await this.emailService.sendMail(
             user.email,
@@ -145,7 +139,6 @@ class UserService {
         }
 
         await user.destroy();
-        logger.info("Account deleted for user " + userId);
     }
 
     generateAuthData(user) {

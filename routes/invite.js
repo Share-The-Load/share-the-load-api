@@ -142,7 +142,7 @@ export default function (app, dbConn) {
             res.set("Content-Type", "text/html");
             res.send(html);
         } catch (error) {
-            logger.error(error);
+            logger.error("Failed to handle /invite/:code");
             res.status(500).send("Something went wrong");
         }
     });

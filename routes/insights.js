@@ -112,7 +112,7 @@ export default function (app, dbConn) {
                 },
             });
         } catch (error) {
-            logger.error("Error fetching insights: " + error.message);
+            logger.error("Failed to handle /insights");
             res.status(500).json({ error: "Failed to fetch insights" });
         }
     });

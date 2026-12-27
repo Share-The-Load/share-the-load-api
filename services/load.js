@@ -1,9 +1,5 @@
-import log from "../utils/log.js";
 import { Op } from "sequelize";
 import moment from "moment";
-
-const logger = log.createLogger('sharetheload-services-load');
-
 
 class LoadService {
     constructor(dbConn) {
@@ -56,7 +52,6 @@ class LoadService {
             for (let daysAhead = urgent ? 0 : 1; daysAhead < 6; daysAhead++) {
                 const findTimeResult = this.findTime(daysAhead, profile.preferences, loadTime, futureGroupLoads);
                 if (findTimeResult) {
-                    logger.info(`Scheduling load for user ${userId} in group ${groupId} at ${findTimeResult.start_time} for ${loadTime} minutes`);
                     const newLoad = await this.dbConn.models.load.create({
                         user_id: userId,
                         group_id: groupId,
@@ -71,7 +66,6 @@ class LoadService {
                 }
             }
             if (!scheduled) {
-                logger.info(`Could not find available time slot for load type: ${load}`);
                 failedLoads.push(load);
             }
         }
@@ -102,7 +96,6 @@ class LoadService {
         const preference = preferences.find(p => p.day === day);
 
         if (!preference) {
-            logger.info(`No preference set for ${day}, skipping`);
             return false;
         }
 
@@ -112,7 +105,6 @@ class LoadService {
         const blocks = Math.floor(moment.duration(prefEnd.diff(prefStart)).asMinutes() / 30);
 
         if (blocks <= 0) {
-            logger.info(`Preference window too small for ${day}`);
             return false;
         }
 
@@ -127,7 +119,6 @@ class LoadService {
 
             // Check if load extends past the preference window
             if (end_time.isAfter(prefEnd)) {
-                logger.info(`Remaining window too small for ${day}, moving to next day`);
                 break;
             }
 
@@ -139,15 +130,12 @@ class LoadService {
             );
 
             if (hasConflict) {
-                logger.info(`Block taken: ${start_time.format()} - ${end_time.format()}`);
                 continue;
             }
 
-            logger.info(`Block available: ${start_time.format()} - ${end_time.format()}`);
             return { start_time: start_time.utc().toDate(), end_time: end_time.utc().toDate() };
         }
 
-        logger.info(`No blocks available for ${day}`);
         return false;
     }
 
