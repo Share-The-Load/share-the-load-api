@@ -1,7 +1,8 @@
 import log from '../utils/log.js';
 
 import nodemailer from 'nodemailer';
-import Email from 'email-templates';
+import { join } from 'node:path';
+import pug from 'pug';
 
 const logger = log.createLogger('share-the-load-email');
 
@@ -9,12 +10,8 @@ class EmailService {
 
     constructor(from, nodemailerConfig, templatesDir) {
         this._from = from;
-        this._template = null;
         this._templatesDir = templatesDir;
         this._transport = nodemailer.createTransport(nodemailerConfig);
-        this._template = new Email({
-            views: { root: templatesDir }
-        });
     }
 
     send(to, subject, text, html) {
@@ -42,16 +39,12 @@ class EmailService {
         });
     }
 
-    sendMail(to, subject, tplName, locals) {
-        return Promise.all([
-            this._template.render(tplName + "/html", locals),
-            this._template.render(tplName + "/text", locals)
-        ]).then(([html, text]) => {
-            logger.debug("Template rendered");
-            return this.send(to, subject, text, html);
-        });
+    async sendMail(to, subject, tplName, locals) {
+        const root = join(this._templatesDir, tplName);
+        const html = pug.renderFile(join(root, 'html.pug'), locals);
+        const text = pug.renderFile(join(root, 'text.pug'), locals);
+        return this.send(to, subject, text, html);
     }
 }
 
 export default EmailService;
-// vim: tabstop=2 shiftwidth=2 expandtab
